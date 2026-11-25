@@ -81,11 +81,11 @@ if (any(is.na(hh_type$occupied_total[convert_hh_type]))) {
   stop("Missing occupied housing unit total for a pre-2017 household-type record")
 }
 hh_type$estimate[convert_hh_type] <-
-  hh_type$estimate[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type]
+  round(hh_type$estimate[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type])
 hh_type$moe[convert_hh_type] <-
-  hh_type$moe[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type]
+  round(hh_type$moe[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type])
 hh_type$se[convert_hh_type] <-
-  hh_type$se[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type]
+  round(hh_type$se[convert_hh_type] / 100 * hh_type$occupied_total[convert_hh_type])
 results$`2b-HH Type` <- dplyr::select(hh_type, -occupied_total)
 
 # Rebuild regional counts from the converted county estimates, not summed percentages.
