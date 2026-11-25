@@ -33,13 +33,18 @@ bin_age <- function(so){
       AGEP < 36 ~ "between 18 and 35 years",
       AGEP < 65 ~ "between 36 and 64 years",
       AGEP < 85 ~ "between 65 and 84 years",
-      AGEP > 84 ~ "85 years and over",
-      !is.na(AGEP) ~ "Else / Prefer not to answer"),
+      AGEP > 84 ~ "85 years and over"),
       levels=c("under 18 years",
               "between 18 and 35 years",
               "between 36 and 64 years",
               "between 65 and 84 years",
-              "Else / Prefer not to answer")))
+              "Else / Prefer not to answer")),
+    age_bin2= factor(case_when(
+      AGEP < 65 ~ "under 65 years",
+      AGEP > 64 ~ "65 years and over"),
+      levels=c("under 65 years",
+               "65 years and over"))
+      )
   return(so)
 }
 
@@ -126,26 +131,27 @@ get_singleyear_results <- function(survey_year){
   hh_so %<>% add_hh_vars(hud_ami)
   
   results <- list()
-  results$`1d-Population by Race P`  <- ctyreg_pums_count(pp_so, group_vars = "PRACE")
-  results$`1d-Population by Race H`  <- ctyreg_pums_count(pp_so, group_vars = "HRACE")
-  results$`3a-Avg HH size`           <- ctyreg_pums_mean(hh_so, stat_var = "NP")
-  results$`3c-Avg HH size by Age`    <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "age_bin5")
-  results$`3d-Avg HH size by Race P` <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "PRACE")
-  results$`3d-Avg HH size by Race H` <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "HRACE")
-  results$`3e-Avg HH size by %AMI`   <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "share_ami")
-  results$`4d-Tenure by Race P`      <- ctyreg_pums_count(hh_so, group_vars = c("PRACE","OWN_RENT"))
-  results$`4d-Tenure by Race H`      <- ctyreg_pums_count(hh_so, group_vars = c("HRACE", "OWN_RENT"))
-  results$`4e-Tenure by %AMI`        <- ctyreg_pums_count(hh_so, group_vars = c("share_ami", "OWN_RENT"))
-  results$`5a-Income`                <- ctyreg_pums_median(hh_so, stat_var = "HINCP")
-  results$`5c-Income by Age`         <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "age_bin5")
-  results$`5e-Income by Race P`      <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "PRACE")
-  results$`5e-Income by Race H`      <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "HRACE")
-  results$`12ab-Rent burden`         <- ctyreg_pums_count(hh_so, group_vars = "rent_burden")
-  results$`12c-Rent burden by Age`   <- ctyreg_pums_count(hh_so, group_vars = c("age_bin5", "rent_burden"))
-  results$`12d-Rent burden by Race P`<- ctyreg_pums_count(hh_so, group_vars = c("PRACE", "rent_burden"))
-  results$`12d-Rent burden by Race H`<- ctyreg_pums_count(hh_so, group_vars = c("HRACE", "rent_burden"))
-  results$`12e-Rent burden by %AMI`  <- ctyreg_pums_count(hh_so, group_vars = c("share_ami", "rent_burden"))
-
+  # results$`1d-Population by Race P`  <- ctyreg_pums_count(pp_so, group_vars = "PRACE")
+  # results$`1d-Population by Race H`  <- ctyreg_pums_count(pp_so, group_vars = "HRACE")
+  # results$`3a-Avg HH size`           <- ctyreg_pums_mean(hh_so, stat_var = "NP")
+  # results$`3c-Avg HH size by Age`    <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "age_bin5")
+  # results$`3d-Avg HH size by Race P` <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "PRACE")
+  # results$`3d-Avg HH size by Race H` <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "HRACE")
+  # results$`3e-Avg HH size by %AMI`   <- ctyreg_pums_mean(hh_so, stat_var = "NP", group_vars = "share_ami")
+  # results$`4d-Tenure by Race P`      <- ctyreg_pums_count(hh_so, group_vars = c("PRACE","OWN_RENT"))
+  # results$`4d-Tenure by Race H`      <- ctyreg_pums_count(hh_so, group_vars = c("HRACE", "OWN_RENT"))
+  results$`4dc-Tenure by Race P x Age` <- ctyreg_pums_count(hh_so, group_vars = c("PRACE", "age_bin2", "OWN_RENT"))
+  # results$`4e-Tenure by %AMI`        <- ctyreg_pums_count(hh_so, group_vars = c("share_ami", "OWN_RENT"))
+  # results$`5a-Income`                <- ctyreg_pums_median(hh_so, stat_var = "HINCP")
+  # results$`5c-Income by Age`         <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "age_bin5")
+  # results$`5e-Income by Race P`      <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "PRACE")
+  # results$`5e-Income by Race H`      <- ctyreg_pums_median(hh_so, stat_var = "HINCP", group_vars = "HRACE")
+  # results$`12ab-Rent burden`         <- ctyreg_pums_count(hh_so, group_vars = "rent_burden")
+  # results$`12c-Rent burden by Age`   <- ctyreg_pums_count(hh_so, group_vars = c("age_bin5", "rent_burden"))
+  # results$`12d-Rent burden by Race P`<- ctyreg_pums_count(hh_so, group_vars = c("PRACE", "rent_burden"))
+  # results$`12d-Rent burden by Race H`<- ctyreg_pums_count(hh_so, group_vars = c("HRACE", "rent_burden"))
+  # results$`12e-Rent burden by %AMI`  <- ctyreg_pums_count(hh_so, group_vars = c("share_ami", "rent_burden"))
+  
   return(results)
 }
 
