@@ -87,6 +87,9 @@ split_year <- split_year %>% group_by(year, split) %>%
                              summarise(sum_Total=sum(Total)) %>%
                              mutate(split = factor(split, levels = c("Jan-Aug", "Sept-Dec")))
 
+# Export to csv
+write.csv(split_year, "J:/Projects/V2050/Housing/Monitoring/2026Update/data/metric1b_permitted_units/split_year.csv", row.names = FALSE)
+
 split_year_plot <- ggplot(split_year) +
   geom_bar(aes(x = year, y = sum_Total, fill = split), stat = "identity", position = position_stack(reverse = TRUE)) +
     scale_fill_manual(values = c("Jan-Aug" = "#00A7A0", "Sept-Dec" = "#A9D46E"))+
