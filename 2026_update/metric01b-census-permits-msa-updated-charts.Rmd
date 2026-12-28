@@ -22,14 +22,17 @@ library(tidyverse)
 library(here)
 ```
 
+First run permit_downloads.Rmd to create the rds file. 
 
-First run census_permits_data_pull.Rmd to create the excel file with a table. 
-
-Read in the excel table:
+Read in the rds file:
 ```{r}
 
-file_path <- file.path(here(), "2026_update/census_bps_monthly.xlsx")
-permits <-read_excel(file_path)
+setwd("C:/Coding/housing-permits/2026update")
+permits <- readRDS("C:/Coding/housing-permits/2026update/building_permit_data_by_msa.rds")
+permits <- rename(permits, Month = date)
+
+## If a need an Excel spreadsheet is needed
+# write.xlsx(permits, 'census_bps_monthly.xlsx')
 
 ```
 
@@ -70,29 +73,30 @@ annual_tot_plot<-ggplot(annual_total) +
        panel.background = element_blank(), axis.line = element_line(colour = "black"))+
   theme(legend.position = "bottom",
         legend.title = element_blank())+
-  labs(title="Yearly Permitted Units", subtitle="Note: 2026 incomplete (January - August)")
+  labs(title="Yearly Permitted Units", subtitle="Note: 2026 incomplete (January - November)")
 
 annual_tot_plot
 
 ```
 
-Calculate total production between Jan-Aug and Sept-Dec by year
+Calculate total production between Jan-Nov and for Dec by year
 
 ```{r}
 
-split_year <- permits_year %>% mutate(split = case_when(month %in% c("01", "02", "03", "04", "05", "06", "07", "08") ~ "Jan-Aug",
-                                                        month %in% c("09", "10", "11", "12") ~ "Sept-Dec"))
+split_year <- permits_year %>% mutate(split = case_when(month %in% c("01", "02", "03", "04", "05", "06", "07", "08", 
+                                                                     "09", "10", "11") ~ "Jan-Nov",
+                                                        month %in% c("12") ~ "Dec"))
 
 split_year <- split_year %>% group_by(year, split) %>%
                              summarise(sum_Total=sum(Total)) %>%
-                             mutate(split = factor(split, levels = c("Jan-Aug", "Sept-Dec")))
+                             mutate(split = factor(split, levels = c("Jan-Nov", "Dec")))
 
 # Export to csv
 write.csv(split_year, "J:/Projects/V2050/Housing/Monitoring/2026Update/data/metric1b_permitted_units/split_year.csv", row.names = FALSE)
 
 split_year_plot <- ggplot(split_year) +
   geom_bar(aes(x = year, y = sum_Total, fill = split), stat = "identity", position = position_stack(reverse = TRUE)) +
-    scale_fill_manual(values = c("Jan-Aug" = "#00A7A0", "Sept-Dec" = "#A9D46E"))+
+    scale_fill_manual(values = c("Jan-Nov" = "#00A7A0", "Dec" = "#A9D46E"))+
     theme(axis.title.x=element_blank(),
         axis.text.x = element_text(angle = 90, vjust = 0.5, hjust=1),
         axis.title.y=element_blank(),
@@ -100,7 +104,7 @@ split_year_plot <- ggplot(split_year) +
        panel.background = element_blank(), axis.line = element_line(colour = "black"))+
   theme(legend.position = "bottom",
         legend.title = element_blank())+
-  labs(title="Yearly Permitted Units", subtitle="Note: 2026 incomplete (January - August)")
+  labs(title="Yearly Permitted Units", subtitle="Note: 2026 incomplete (January - November)")
 
 split_year_plot
 ```
@@ -128,9 +132,9 @@ month_26 <- permits_year%>%
 
 month_df_26 <- month_26 %>%group_by(year)%>%
   mutate(mf_total = sum(sum_Total-sum_1Unit)) %>%
-  mutate(tot_month_avg = sum(sum_Total/8)) %>%
-  mutate(mf_month_avg = sum(mf_total/8)) %>%
-  mutate(sf_month_avg = sum(sum_1Unit/8))
+  mutate(tot_month_avg = sum(sum_Total/11)) %>%
+  mutate(mf_month_avg = sum(mf_total/11)) %>%
+  mutate(sf_month_avg = sum(sum_1Unit/11))
 
 month_df <- rbind(month_df, month_df_26)
 
@@ -154,7 +158,7 @@ month_avg_plot<-ggplot(month_avg) +
        panel.background = element_blank(), axis.line = element_line(colour = "black"))+
   theme(legend.position = "bottom",
         legend.title = element_blank())+
-  labs(title="Average Monthly Permitted Units", subtitle="Note: 2026 includes January - August")
+  labs(title="Average Monthly Permitted Units", subtitle="Note: 2026 includes January - November")
 
 month_avg_plot
 
