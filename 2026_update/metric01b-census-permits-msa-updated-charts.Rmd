@@ -27,8 +27,7 @@ First run permit_downloads.Rmd to create the rds file.
 Read in the rds file:
 ```{r}
 
-setwd("C:/Coding/housing-permits/2026update")
-permits <- readRDS("C:/Coding/housing-permits/2026update/building_permit_data_by_msa.rds")
+permits <- readRDS("./building_permit_data_by_msa.rds")
 permits <- rename(permits, Month = date)
 
 ## If a need an Excel spreadsheet is needed
